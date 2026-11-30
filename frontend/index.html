@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistema de Control de Ingreso y Salida de Aprendices SENA</title>
+<style>
+:root{--g:#39a900;--gd:#2b8000;--gs:#e9f6e0;--bg:#f2f4f2;--card:#fff;--tx:#1d2b1d;--mu:#677267;--bd:#dfe5df;--bl:#1f6fd1;--bls:#e4eefc;--or:#b85d06;--ors:#fdeedd;--rd:#c8352b;--sh:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g:#4fc20f;--gd:#39a900;--gs:#17331c;--bg:#0b120d;--card:#132019;--tx:#eef5ef;--mu:#9db0a2;--bd:#24382b;--bl:#6aa5f0;--bls:#17263d;--or:#f0953a;--ors:#38260f;--rd:#ef6a60;color-scheme:dark}}
+:root[data-theme="dark"]{--g:#4fc20f;--gd:#39a900;--gs:#17331c;--bg:#0b120d;--card:#132019;--tx:#eef5ef;--mu:#9db0a2;--bd:#24382b;--bl:#6aa5f0;--bls:#17263d;--or:#f0953a;--ors:#38260f;--rd:#ef6a60;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--gd);z-index:30}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--bd);padding:18px 14px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh;align-self:start}
+.logo,.alg{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--g);font-size:20px;line-height:1.1}.logo{padding:4px 8px 18px}
+.logo img,.alg img{width:44px;height:44px;flex:none;object-fit:contain}.logo small,.alg small{display:block;color:var(--mu);font-weight:500;font-size:11px}
+nav button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--tx);padding:12px;border-radius:10px;font:inherit;cursor:pointer;margin-bottom:4px;text-align:left}
+nav button:hover{background:var(--bg)}nav button.on{background:var(--gs);color:var(--gd);font-weight:600}
+nav svg,.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.main{min-width:0}
+header{background:var(--gd);color:#fff;padding:12px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+header h1{font-size:17px;margin:0;font-weight:600}.hd{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gd2{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;max-width:200px}.gd2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clock{text-align:right;line-height:1.2}.clock b{font-size:20px;font-variant-numeric:tabular-nums}.clock span{display:block;font-size:12px;opacity:.9;text-transform:capitalize}
+.tema{display:flex;background:rgba(255,255,255,.2);border-radius:99px;padding:3px;gap:2px}
+.tema button,.lo{border:0;background:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.lo{background:rgba(255,255,255,.2);width:42px;height:42px}.tema button.on{background:#fff;color:#2b8000}
+section{padding:24px 26px;display:none}section.on{display:block}
+h2{margin:0 0 4px;font-size:22px}.sub{color:var(--mu);margin:0 0 20px}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--sh);border:1px solid var(--bd);padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.kpi{display:flex;gap:14px;align-items:center}.kpi .ib{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--gs);color:var(--gd)}
+.kpi .ib.b{background:var(--bls);color:var(--bl)}.kpi .ib.o{background:var(--ors);color:var(--or)}
+.kpi b{font-size:28px;display:block;line-height:1}.kpi span{color:var(--mu);font-size:13px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);padding:10px 12px;border-bottom:2px solid var(--bd)}
+td{padding:12px;border-bottom:1px solid var(--bd)}tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.in{background:var(--gs);color:var(--gd)}.pill.out{background:var(--bls);color:var(--bl)}.pill.w{background:var(--ors);color:var(--or)}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 16px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}.btn.p:hover{background:var(--gd)}
+.btn.b{background:var(--bl);border-color:var(--bl);color:#fff}.btn.o{background:var(--or);border-color:var(--or);color:#fff}.btn.d{background:var(--rd);border-color:var(--rd);color:#fff}
+.btn.on{border-color:var(--g);background:var(--gs);color:var(--gd)}.btn.sm{padding:6px 10px;font-size:13px}
+input,select{font:inherit;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);width:100%}
+input:focus,select:focus{outline:2px solid var(--g);outline-offset:0}input.bad{border-color:var(--rd)}input[readonly]{opacity:.7}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.er{display:block;color:var(--rd);font-size:12px;min-height:0;margin-top:3px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500}.chk input{width:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1 1 150px}
+.tb{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.tb input{max-width:320px}.tb select{max-width:180px}.tb .btn{margin-left:auto}
+.acc{max-width:720px;margin:0 auto}.big{display:flex;gap:10px}.big input{font-size:20px;padding:15px}
+.res{margin-top:20px;border-radius:14px;border:1px solid var(--bd);border-left:6px solid var(--g);padding:20px;background:var(--card);box-shadow:var(--sh)}
+.res.w{border-left-color:var(--or);background:var(--ors)}.rh{display:flex;gap:16px;align-items:center}.row2{display:flex;gap:10px;flex-wrap:wrap}
+.av{width:60px;height:60px;border-radius:50%;background:var(--gs);color:var(--gd);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:16px 0}.grid2 span{color:var(--mu);font-size:12px;display:block}
+.ban{padding:12px 16px;border-radius:10px;font-weight:600;margin-bottom:14px}.ban.g{background:var(--gs);color:var(--gd)}.ban.b{background:var(--bls);color:var(--bl)}.ban.w{background:var(--ors);color:var(--or)}
+.emp{text-align:center;padding:32px 12px;color:var(--mu)}.emp svg{width:44px;height:44px;opacity:.6}.emp p{margin:10px 0 16px;font-size:16px}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:50;padding:16px}.mod.on{display:grid}
+.mod .card{width:100%;max-width:480px;max-height:90vh;overflow:auto}.mod .card.w{max-width:760px}.mod h3{margin:0 0 14px}.f{display:grid;gap:12px}.act{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}.ac{width:100%;max-width:420px}.alg{margin-bottom:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:16px}.tabs button{border:0;background:none;color:var(--mu);padding:9px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}.tabs button.on{background:var(--card);color:var(--gd);box-shadow:var(--sh)}
+.info{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}.info dt{color:var(--mu)}.info dd{margin:0;font-weight:600}
+.cfg{display:grid;gap:16px;max-width:720px}.cfg h3{margin:0 0 12px;font-size:16px}
+#toast{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:10px;display:none;z-index:60;box-shadow:var(--sh);max-width:90vw}
+@media(max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;padding:10px}.logo{padding-bottom:8px}nav{display:flex;gap:4px;overflow-x:auto}nav button{width:auto;white-space:nowrap;margin:0}header{padding:12px 16px}section{padding:16px}.grid2,.info{grid-template-columns:1fr}.tb .btn{margin-left:0}}
+</style></head><body>
+<div id="auth" hidden><div class="card ac" id="acard"></div></div>
+<div class="app" id="app" hidden>
+<aside><div class="logo"><img id="slogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAjgElEQVR42u3deZxddXk/8Pf33GVmEgIERFQErCiK+KsgWLVWLXXBH2DIQgIqWpciKoqoLIpLkhaigKgooFSlIlUxITMBEbUu4NIWqygo1v6o4IoLIGFLZuYu5/z+OOfce2e5yyQzyTDkvF43AzP3bN/v832Wz/N5nm8w14+1Claog0Sw3j4K9hKZr5Z9J5Eo2Kjg1xa5u3HuSpHV4rk8PGHOvlmSvVuQ2GCB2FLBcokD8DhlkaTl+1WbBLdJ3Cj2Gcf4TnadSJi7QhDm7OSHbHo3WCJ2hqJnKqGWfZIx009BUEQBm42KrFf3fsvcMpc1QZizk3+1eWrOUnCyooJRiSDOVnSY5LwkE5pEUNCPEb8Te7ul1mVCkP59hwDM8sn/mvk2+bR5jjUsySY3msJ1UmEpKojVxN5qiYvH+BM7BGAWTv4qwYGCgo+b7wTD6m1XfG/XjBVEqKk63jG+ONfMQTRnBGCVYLVY0d8rO8FwB3Xf+/KI1MUiRQXn2+BJVoutnDvjVpgTb5Gvyi/YW9FlCnZVn6Laby8EQaxuwC4qdhG72kUSq3dogNl39Hu1fvuqqU/L5DdNQWREIljqlZ4uSCRzY+yiObP613skjhdLpt23SV3LWJ/5al7dEIsdAjArbH8+SQdJPFFVmCHnNmTRwfMN2bXxfzsEYJYIQOI5ygLiGRGARFATsK/E0+ZKFDUXBCBXxU9VnEHVnDqDsbKdsB9Yt0MAZtObDGwTtCFC0L8DB5htR7INwZmwAwiafUfYhu+SzJ1xm0s4wMg2mPg8xzi6QwBmjxOYO2L/nRE8wgxNfiISGbVJ7Jdg+UMfC5hLYeC/qzbeafonJkgUJfit+W5q3HWHAMwC9y/990bcmk1SMiN3KQj4rpe4ZwzpZIcAbFfnL1XOy9yJLyjMwLQk2XSPGsZnGnfe4QPMMjPAZwz7vZKIaQ3VYgOC2NWqvp+Jw5wIBedGOvjbEitF3mijlxlRcKREnE1U2MrVnzKDan4v9nrL/QmRb8+NZNDcEAD4TiYEz/Bj93i8eZ6mlrECtoYRlFNK6k6yzDfmGiNobnIC19pF0eXme6nNjQRxNKUrEStkC6TidMc4L2MYzSli6NwihOQp2hXuU/NKm10kEunLfILULCQdJz3JsokDCmJ3qXtNNvlhrk0+svzZXBSC4D682aAbJE5V9DQFeV3AxIkMIiVBASNqRlwjcZYlbrRy7q38uWkCxpuDXCAG7S44RuI47K/oMUrjvj+iil9J/EjdpW7xLavVdlQGPdSPVi7/WgUFByh4qtjCllGIJe6QuMkyv2v8/mFQG/jwOBJhClTu0Mj6PwyOsNXnJh1/M/ved2VWPDLZsVw8F+DdmRCAdOBWSWlQy7PSqU4rbl224n4msaolkdrt+9N5/EwyRoWvFLWd/C0Vhm7PPv4Zejl6fc4V4q1dcKEHR6oz7JmWXpfVJDZ6wIlZTm6ya+XVOw+tBbJtNcI2TjIVO0phyCTsEiWPtp+6Z0nsg0fiEVl0vadgnpLYHu4yZBNGJf4k8huxW9T8VHAPGVqXC0H+soMOELxmq2Hb5iAmgpLga4721cY9By1X8Bw1lSyzN/E8ChKbFH3UIne3dQTzZ7/Ks8RWSNTH6IG6RFFZ4gaLXdHzyg9iV1qs4DCx0QnPmT5jUexuBR9ztAcbnsu0CUD+0p+3p/mWqztObH/BHvpb1kUKnYyFlULLf1eQeFDZ720wpOJTVvhF4/qp6qxLPNk8p02b2xWjHxvV8dWGOg2OtqtX2NwBAktQwv2eYK1XW65q1SSrMn/22DPs7G0q464ZYx7+bC9c0XVl52OywcH4jJ3sojaJjs6vUMCDRgXnZ07rNAlAnuna4HmCC5QcpIh69hlptFtJa+9aIdakgaTl1TSRgp1E9ld0hsgK673FMl/ObGeuaEdsVs2u1a6yJ9ZMzCZdNUBdwAPj/nK/zerZOxTanj2MPi/DvYI3ZR5Mu/tutkldLftGqw5I73Ffj5hF4nH6xc7Rbxf3N8Zj8vcrCoJ3GfJNwU1bGrJGk6q1axwg8XllBxlVVxFn6Fkqe5GCfsXsUf4scY84U/FlRUXFBnEyFqupG1ZT9BciF7nKXwgSG7PvpANX6PgpK+lT1p/97Pzp06fMOKp4OqCFLp+iREFFrOiNBr0zm/jQZjJ6uWZ3XyNI7OItyl5kVCwotZwfxtwnKKoJynYXO9u1+saAX1usAVZlkljxdvPsZbNa1jilGeKlj7rZqIskvixyf4tyWqDib3CSor0auiD/d1RswL42Ow7v79kNi9WM+l7mRxS7KrsgUVUW/CTz6JOevQdZ9jDOAKKCswy6U3DpjDSIyO3+ek8XvEu9oeWaq70kEmc6JbQI86hY2RFGnGC1C20BHW6sAKzOTg72a2TTJ8p7UHefxCWWum2Sa37XkJ+ru0KOzDcnpq6miH3Bwi4qK8nux4OCt1niZpcodj2vGSbVx1nObvFQaGERBHUURYrON+QuS3xpWoUgyULry+0s+LA+C42Ix6j+IKgZlDhUyd6qDY3ZepV3GvQVS902VVPQLgqotzUZqRQ+Gt806ErB1yV+I/iDJe4FS2yw1lOVlceowZpYVaTszi3w6x9A0jbM3Ppgr5qNSKnhfKWDHyvbVeIT1rvDMj+ydtp4FCGrbH6zfs8bN/mxkkjV/yj5BxUnKfon1TG1j5GqWL+9jHovXm0VVvcevhbHqaNgtUTiJpEXtjROCpN4yvsK3qHqHfidxC8N+o3gt2I/x49EbrfI5q0Ynvzu8yXOMeQuFDrKdxCL9Kv7umU+l0HASUfRKghqNuHT6l6m5DGqDU0QqYj1eYzEFa70Ese43VrlDguld9V/leeIvVN1zDgnmemri53lKBttcKkRr1S2fyYETf8p9VeON+hawdoW3sIWaoCaiw1bYp79bM5Ut4YnnD5ktTENkYLHZp90qEeQ2KzmboN+KvJtsW9b6gdIpqRG02Ep67esY4zQqrsW4C4xPpeFgEnXsDGYJ7Fe7AaJtaIGMyA07G2/J+Jy6x1jmT9sleoncbAFYufps2DM6k8k+kU2u8Zuvug6RYf5vQ3Olri0JRAPmgnwAv7RV3wXf+zVFETjfIA4I1T8Us1SI64XqRlQUBJlcpUTJ5rDVxeriA03QiwK5inZR58jlZ0r+KoNvmDQX1mRUbV6HzCG1WxWsVnVpg6fESM2qwgN57R3I8OulrlS1RqlcasoFYK6fn8t+KQNFrREAVum22KnKXu2SktHkzTEi4y6F//oerEFgpWKIleq+nf9onHEllRLDXiSYSsFSQtRdgoCkHvQaxUs9xORI7HCiEtU3SJWUxL0ifSLMqGIGhKdZOFKGocnaplgjIhFFupzrIJrDTpKkNhjCkLQp9gIAzt9yvr1K2cwzFSmJHd6g32tNuIy/RnY0zwKhtX1O1Lswuy86pSCr5xfMOj5Ct6umjEPW58jEoutscwPrBY7VNVqtcycnmbURoVxQpDS1mMFr/ElRwjiXnyVYkfvOb3hEIZcY6GqfdUcpOZvBU8U2wN7KNpVn4K6JuMmtHTqCBnelw7e7uousN5NDmvJvXdCxmNVVV+XuEsygcox0QhstEDwn41kzPKeUZEUbDpEzQPebKO9DHjhOOAoysLZV9ngxgz/0BOMnfsj11io4hxF87OYP2rxRyIV9ws2GXKsREkQZzojyUbydkWHjDOiaQTTp2zUudb7oaXu6mYKJgrABfrsZR/FbKDrIkWJERWx+/BlK1xmpYJD7WnU49Q93mb7ZZ0z/kbZI7J2rGOVHkWj6vo8XsUSfKyr6k/h5QcFp1vsZ1uQWIlb6gd7O/5Z0YkeNOS1hn1V2VNUGhOVGoaKRGKN4CdqKoJyV7frwOx51jvdgGcaVc9sd3OM0qlaILhowlOHhtGNJwkHZQ5r3YADDTtdcKqVnd+9OAGLfqwniqwVPFKsnsX9QUGirKTmF9Y7MqvEuSP7/Dv4F/12sZeqNwne1jbjWJIY9dgpTWS0BZmCLc2qvV7d60WC39rg71V9ScmjVBqdB1O3ODJf5NktKGn7Y53ICnWDXixysmqjj+F4d1TDoMZtQ9bWDG00wcRUxAreYNAGS32vE61togYoqEosVLT7hGRECtgeLHGk61zusEbD9fR4jRHcZtB3cEoLMhXGKelAhhn06jKN2sUGC1SUlHoEOqoSe9i0ReFas6/wD13pjSKfV9Q/ptIgbokUuh3LxZkZPVfJvEz1jwV0ilMS81S8a5OMVV2iz3x1Z1vrSGxql8soTogAVrnNQX4q8ih11THfCVm4kbjIRosNuiFLmNwn6JPYReJgLBFEE9DERE1J0bD7BF/paeLTqd5JwaezNG2xa1iXuqNFJfe615sEP91CHCJ1pI6xwaDTFX0sc9A00MKp5PjXW2nA0yagffm7Vv1CcH9PkUU6Mjth/0n+lmqBsucJ3iQ4t13GcGIuYLWaIecY9Wx9dlJpZP+ixm0jA8oWiSwSUM3WeiFTYtXMVckzhPlD9SmKVQRnWOKmcXhA3ql7bICT6o+Coif1vDqS7FlGbM4GafxfmxTvMO7nZA5xqgkutN7eBpxutPG7bmKYG6/EoKMUvCnzJZrwdCJRFqm6BctUbVRQbIzfZEeaDqqqeITIkLInq2ZGaaxBiQVnWO8bgh9N5hAWJ+AAK0WW+KZBx6u5QMm+WbvkXJGmxRWVBqlDi3LJo/tIyOpqCtk6qUhU/UDd2Za5elw6uEnEHI8P5HJbnZI9z9PBI5ln3wrAhHHMhdAQ8LjtlKZTeaP3+I19DDjOaGYiOoV7BUFsxKDdcY6iktFxOF3IJir2AcvcOkUddbdBF0h8fNw75TB2YsBuhq2x1hIrjBjHcproA+RCsNRVvuBm/V6OF0o8CY800Dinc4w5iro71f0OPxdZZ57rvch9DZWYtKyCoJa9RDxGCLbMjcur+eMxkFXuWKW4f2FMrJGoK7S5W2gwmao+5y2CPUUOa/ji7VR0TTkT6fdlkUSlEWzm3ykqq/myerYnQaqJu791HtkUfVbVsUr+Vi1zU5sLMzEiUXK44B/wsZZ9D9p46OOjApp8+mBvwZ5iCwWPGKOsowad6gH8SWSjul8b8AtHtKByYz3SkEHDeyg4RMg8jOk40rLOioofWJGRMtZ7Kh4vMjpGgdczb6PgxmzPoMnh42bt4V6KDlaY4IK1wumyGP4OBbup6xOpTTAcdUXBLZb41ZT5gE1K3X44QJLlWseOQ4KyxJ8s9V9TT1hMR2v0JkL40Ofaz753CFt3cq8U5D0ECwS3Cx4v8UAbSb1VsDD7zo34vcSBPUj1RpFDpmlIbsQh2c+cO/Cz7BkOzGjt47t8Lm/ZMiYRdewCmo9Ffp9Oz/CAxK1C43kOafOdu7ZC83V6nk73WL6j6ulhfwTrHKxg5zlbANmket9rmZu7qNJ0v6ERB6kqTJs/MhuPNP94R1HBpUoOahAg5t4R6xOpeDdu7sDzzxdEUck/meewSQGbubIo+gR1F0eTgIlzb/KrblL1iY4hVppDT5tLBGtUjWQe+9zUAqm3U4vG+Onm0CcPUevq6s6xwj1dqVI5HL7YN9R8MYvi40kQxIf2p6XZRXFMYmFumYB09Y/4ugFDXbmB432ByPkqjspi+LllHpNm+BjNUfWWKKBik8hZjjBqld7Sw6EBh/9U7GKlOWwG5qwAyBIssbUW+86UGzuuysDpsosNu20GGk/uEIAZXf1Fwag7cV42oVNT37lBPMofBefPZRwgx+Xjxs/Z8Em2SuXmLLpLLPXzrejzk7MKLlPxfX0NoviW+ySz5dMy50XMU84Cntni5sTSKqKpa6i0mmazWxVd1GArr+7g7HXSAqnwbLbBGjVXirYAGso3lyttEalt5pzAIjYbKIrdalhRMmk1+rZ+sNxW76bsMSpbrNc+5Gh/6tLirftU5mHh9a51j2sNOHpK4FA60CEjyfyvRIVZ0WY+TX7zu+CHSn6qYM9Z4On+SbCnRGwvFWeKvG4Kdb2xfpER3xd5UdvOGXk2b8hu6k424COOzPiJYdIUcCpE6/y1oq8LBnriAeaRSGyjxEoLXK5qpPGOs2Gsf6VWdKgqM1BwuXXH7a7zBvd6SlY5080cJBmnroqzLPZAB9ufN8A4zk7e50G/FlzaFifIw8Ll/sOQS/V5s+GeNqfMK3wusDQrIpmlUUBodMCYDZ/0eQoZ4/gLDeyq22rry6b1ZteOZ72ME5PEkL0l3pZVPJ5hvcdmRbGhq2kZdofiBObiZJFIpOLPSgatFGVVOrNtrDOpn02PJWsrlx6Ftqp5rKoNRt0v9gGrxVldXDJJfJ8z7t+q3342q+m3v+Ad2X1DW19gpcjRfin4qGIPvlKSmY+aolWSjI8w28Z6FuIAKTU9sdaAxPKuQx2ysC/xGcsy5utkjl9uEoYcIvK6jD0XGZUoeJ2rPKsx0Z3AoYJLDfvpuDzBZEYm1mehxNFTKdbcAQTlHbkKXqHoWSodC8JjBcGIOwQf7vC99PepGj5Tn10z2nVau1CyQM37XKKUaZ8wqaCtE1nkbpHzxlFX24ezwQk2eFLDl9ghAD2t/j3wdlGXjgA59zfxsQapsl1Pv9ViRUcpOHpMVU7eYKHkcI+0vOO28Muzaa+6Us31XcChZveOurfugIKnsvpLTjbggC7ef5rtG/UTdZ9sgD6TTb5sFxHerdDoMBJa/HxZufWZrvaIFvhmcoh4hWGRNaqGs6YYSVtTkJqYVxnyXKt7K9l+eApAs5vnATghKzHXEcRJK18+aIV7rGuT628K1Qn6PKOlyrd1ovIOIAeqOqVBDpl8UlNVvtg31WxQ7phmzku254ud7jrFzBkMOwSgvVN3qn57ZhW3UYewL1L1b/qslQiTMlybjt/jJE4aUyQy2Z2rEkUn2eDgjg5hUwjXGHF3x7AwCEbEio5wn8UNdHGHAIxD29KJeq7guEz1h7aTn5Z8bBY51xFGu8KrsdMNeFxWXha1nai6RNmu6t7ToqpD27BwmVvwqSwsTDo6oEWR2BmutXNbE/OwFIDcRl+nH+9RNi8DaNrX6aWgzxcd7fq2YV8uVFd5lsjxRntQvelqTRQdrWxRNtGh4xmxj/bAGcirdQ814h86mpiHnQDkNvo+ixW82EhWUdsJ9Blxt8SH2q76vAHjWmV1Z+qzoE3jy8ncvERRQey9rrGwEf9PrgWCZf4gckFP05maibdaa58eTMzDQADysG/IrurOaClrbH9Gmuv/lGVuaRv25fsSlCxRcKTRKXD6mg7hwSpO7Lhac+HYyWeN+i/lrmFhot8+ik7e4QOgxXN/nQEHTeqht1ryksiI2xV8rIOP0BSqxBmKPXUXnCgG6X5hJ/uy/duu1jwsfJH7RM5Va+ALSVtvIPVDTvAlT5sNWmD73Xxl1jNnyONwStfOgc1t4M632O+tbOP4NXv7v16fg41uAbEkr63v82ij3md8L4GJRiPY29XqrtHfMVEUqUsM2FnVuySitsjjwygKOEW/x3b00BOxPkHF9wWXN1Z5eyxhv56EqpsQpCDOchsc0cEhTCcwTaufZ9SDGTqZdHQ0C5a42os7Io9zVgCau2M8U/CaLni/rENJVeRsiz0w6Q4eY6fkVP0e3RFL6EUE0jxBWey9NljQ1iEMjaYa3xP7rHKXsDDJtpOpe4+rzdueYeH2EIB09a4UiZ2mz84dCy+SRnnXNW7KdhpZ3XH1P1/Bq6bk+HVzCMueKfbajhtH5EfBhw37o+KEdq5jr5vmH56j7mU9XXfOCEBuu5/mCAWLJmmXNjHsG3W/4Nws1z9xdeUm4TpFvFvZvMae4dMTrZB4h2s8vm1Wr8kZ+AUuymCkpOM1Q6at1nukfEOtOS0A+URtsEBwpmKj41970CfNu19umRsa4M7kljVxn2MVHZZFE70ka/OdkJKOY1RTN8/eKk7PHE1tw8L0XT5uxM+zPEHcUQv0e7LgzduLKLptBWBVo0v2KxQ9O1PT7cO+omDYH9Rd0HbgcyRx0O7q3p01ttVx9efbsMxT0N+ganVarTlx5HhDXtBoItkuIljqzyLn97C1Td5X+fUGHZDlCaK5KQD56r/Go/D2lji6/ZEmWS50jP9tS/JsOoRv0N81hdwEk6p+ZJOLjbha3qop6RARxBJl88VW+pr5HRy3JOMMfF7Nt7tyBmoS/fbEOzpqlzmgAdKJGvVm/Z44ZteLyVZ/WWTEzUZ8vGvYlzJu3txD2Bdnu4NcoOBwS51kicWC49VtVGgpK588fIuVPddmr2gwhCbTAqsyzgD/pGK0IzgkCzcjxxn0/G2tBbbNjfKEzQZPEXl9l1x/qi3qErFzvcLGrmFf7Az9HtUlhRxnjdr+Q9W7LHK36xStFLKdPT/cU1YvPU43ZG8r1Ds6hIt9S926juBQaOEMcHq2Fc02Cwu3nQZIw75T9dmj60T1C+quExvqAfR5vshxXbJ9SaNrIGdZYdjaBvU8/euAi4z6SY80r/0kmRlb1VHnpX0GRmzsERx6iaLF2zJbOPMCkHvuBzlM5GUqHWP+VPml7VnOtsLwpKs/aZA8ByTeq2ygY7avWTdwpZt9TZLB0PlqhZe4R7BGvbEHcHtNkDKKX5sBWZOr7Gbb3ZskPtkjOBThXYbs2hZ0ekgJQO6hX6tP4gx9+rvE5ynTJ3alo32rY3XParHIsUpeMGbXjckmPy0Xv0dw3qTXywtBd7VezVezrF771ZoSR3YWW91VZadieaERv86aTcQdQac+B0l6BJ1mvQDk2b5RyxS9ICus7EbxvlvsnLbqNS/hutojRE7rofFL0ogm0tU4GYEkvcJhahKrjbq/q8oeFSt6sZKXt52s1RmzaYnfin2oKzbRFI9TXG2fhmA+JAUg5+l9zkKJU7PNpdrH52lH2yD2L5a5pS3TJ1+xdafoH7OVS6do4r9VXdiWOdyqspf5AT7VpTVMsyc677LWo7qGhXWXqfhxD5yBWL+9Vb3VNmhNM5PSldruAW/IyBXdJ2qz2xR8pJEvaOf4XenJeEPmTIYOYGuO851jhbu6RhM5klf0IaN+2ZXmVRXrs7+Ct7Z13Ma2nztbPWtN3Um4UnLqCdZ7xkyHhdEMrf6o0cU6OKnntGzkQx1y/aEhBAXv1mf3SbZsH+/4Req+4UmuaJtEmugLBC91h+D9LeLVnnpWlYicaF0HJnFeeLqrq9Rcq6+LeUl9jAWCM9rt9DHbNUDeh+7t+u3VMdefM30qbjDPZW3Dvpz+9XQvEDm2Y9iXM4erhgVne2rWmEFPffjTyar4V1XX9+QQ9luo4L3WKrQheKRa4DA1Re9X8WDLJpydwsKjbXDkTPoC03/RldmrrXOo4Piuuf50T8G64ByH29Qh7EsLRuvek21pl3RkDqf+xGcs6cAcbqcFciQvdlZXJK+5YeNLlbIYPulAJV/kP9V9Xl8PYWFJUeLUjDMwI63qp1sAmkWYBe/sKddfFqn7kr19uSveX/JKJc/rWjJWEoz4rboPblEolU/WMb6l7rMdVXZeWlZUFFvpcx1Ky5pnnG/EHzPksX1YmO728Tx1L2tEFLNaAFY22LgvVbCkCykjR+c2KTrXoapts32rJNZ7tMRpPfoSAR9xjNsbz7Rl4pwoOtdoNlmdCB7pbqL/x4A3dAwLE5GlbpX4RMcEVH7/VE+803qPNgOcgem7WLOydxexd7UwYjqjc4nLLfKfbdX0qsaWUm/R7wldV39ZZNQPLfTPbf2JXrVA0iB4fKxLnqCZ2o2cbIOntCWOrJK3ifi4Uf/TNSxMOQNPmCnOQDSt6j9dMS/X5686hn1JlpIdcYdqh0aMzWzfwYITu4R9srCvJviAwzzYNezrRazTybrESJYn0CW122cPde9umfwwQbBWCZa5U3BuF0JM+rdaxnK+0pOnm0oeTZPqj7KNER8teEcPQ57vunexFX7RxvY3w766d+qzW5ewL+0SVrHBrq7aigaRY1WwjOARW6M+bs+/dt570TGe5vC2TOJVjR0Fv6jq25kmbN9tJOUMPELkjNmpAVY1BuUkffbrmOtPGmr6FolLOmT7Utv9l/6vksU9cQdHbJRY4zC1aSNW5CHYnw2quSrLFnZn/AbvdV22aWUyYZPnNNJYZLPI+7PNpztHGmkC6ljr/d10aoFomlZ/7Cp/qeANWcwfOngKaV1/5DxL/Zk2Yd8qiWvtLFipoNwjd/CTlvtxlwaRUzcDq3CiqsT7jbqvS54gZ/w+273e1EJknQgOpZyBr6tZ30OkkSgbwJmu1TddBSXRNKz+vFnDafrs3iXsS7t411xvY1bXr0N1z7Dj2zZ1GA8kDbtdcGHPgM/UtEAzT1D36S6p3VSA06zn23zJE9us2KRx7dh5RnvkDJQcZtgx01VQEk3D6k8youTSjmFfjs6l6u7cbKfxias/7/F3pX0FZ3Rp6tB6fNASv53y5otTE/Sg7kNG3dqF8ZuXlj1KxTu74g2p1rqsK2eAREGEt1lrt0zMwvYRgByaTXP9K/Wb19hXu90Z6UZFV6r6RkN42n234GQD9umhZCxSdZ2iy6awK8iW+QKJYIU7xD7YA+M3tdsFL7fBC7va7dhHMs5AZyr5qLr5DlF0YkNbbhcByCfvQTXBV1VUskZLSUcnLfLBcTuGTxb2HYoTeqR5jSg62yKbxzzXTOU40l2O0zxBf8cYPrfb/WLvc7V5k7J8mqjjr3FhF+NSV1ZQ8UvplpC2GOeYNh9ghdgSa1Scku2/Oxm8mWPzl1jsx23Dvry6p+49XZs6NGleV1jkmx2KRqZXCzS7hP2jige7dAlLEcKSv1HzqrYIYS4Yff5ZxQ/b8BLTya+5Xd1SS/1bFy26jXGAY3xcxSmoZuSPeBw2/0t1H28rtbntvtdRSo7qUt0TN3YFibJdQbbV0ewSdp26dV26hLXa79MNedykCGEeFh7hfsEHM7yhVRekk191m8QKS9xkrcJ0CHw0LWpxtcRaBce4UMVrsTmDguOGPeTDVvjNpFLb2ssvceYkvfwm+s9pH/6LLfbfU8r2Te9xnhF3dkzq5MSRAX8hcVoHhzANC+80qOarLWFhXZ+Cip+IvdQSN1qr0GJGt1Kep3NtLBdZp269Vyj5lFi/okTFjTZ5geM9MKmdzuP2Ie9Q9sGOeH8OJFX8xDyHOdzGbWD723kgsSFnKju7KzE1/ctmHJFtZDVRaJvXfK7gaygrKxj1M4mllrp1Oid/unMBiXVZJ8xlPqfqNbg3W/8f8Er3tw37gtg19pU4pcs6TjL+QCJY4yXusf124MhLwD5h1M0d8wRjS8vem3VEm+gPNLes+666f7WzglE3qFo2E5M/3QKQDsoK9UwIrsAJqi5T9aW2E5VDtlWnGfDYLjByklX3fMXeBmcs5u/VIUyJI/fg7Kw/UOc8QcokfoH7HdsWyGlC2J/wgHWqjrXC/5uJyZ9uE2DSkC598JgO27Fc5TkS/0aH7ViaanSTxOGW+I9pSfhsnbgHqwQHCorW6beky55CKWpZ9T9if2eZP2Z6YHICbGuYOEPvGWZ8gELHxAk3Kvq19eZ5qeGOdjQ2IDLiQku8ZZrx/q0X9HUOVfJ1wS4dG13m7zHsXEsz0men95hhLRfNuJpsJ2Q58/cOxyg5qqsTleL9v8K5k4JI2+towrk/7KEELB2VtDzujR1Ly5qGY0bfM9omirIdjPw5C9Wd2sNaTq1l5MOW+O10ACAzNJrnG+khT5DTvmPv9i+ZQ5i07UDmoS4AJnF00pftd4oFnq6q3taBahI9vq/sM1tF85ppLXC0P9Fg+WjrB+Q1UmUvtZvD2/Ya2CYyu30EIJ/A2wz7oaJCtmomMmPSFnEVwdmOcP800Lxm7p3SopUvqLluApybtp6IFUVKCipuVvcWdd+DzFHeDsHM9j7W2k3JkThR5DmKZGnltLikX8GwL6p5hZ9JtqvX36tDmKbHv4xyo+dIOvEM+5XIh0U+b5G7t7/V2t4DtsI9lrhcwYvFXpOp+qAkUlAw4m59zp6JGHjGTEHaGeQKfYIgMiBS93vD1ih6vsU+apG7M+cveFgfiTBmH521djHk1Qbd4FqJIWsamMFD4cjj96s8wZA/uMpGQ97vKk8Yg38kD/eJ7yYIGyywznOzrt/hITlgQw6yzoEtwl2YbVvH/X8FkbxITCwwRAAAAABJRU5ErkJggg==" alt="Logo SENA"><div>Control de Acceso<small>Centro de Formación</small></div></div>
+<nav id="nav">
+<button data-s="inicio" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Inicio</button>
+<button data-s="acceso"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Control de acceso</button>
+<button data-s="aprendices"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-4-5.6"/></svg>Aprendices</button>
+<button data-s="historial"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historial de movimientos</button>
+<button data-s="guardias" id="navGuardias" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-4-5.6"/></svg>Administrar guardias</button>
+<button data-s="configuracion"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Configuración</button>
+</nav></aside>
+<div class="main">
+<header><h1>Sistema de Control de Ingreso y Salida de Aprendices SENA</h1>
+<div class="hd"><div class="gd2" title="Guardia en sesión"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span id="gn"></span></div>
+<div class="clock"><b id="hr"></b><span id="fe"></span></div>
+<div class="tema" id="tema" role="group" aria-label="Tema de color"><button data-t="light" title="Modo claro" aria-label="Modo claro"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button data-t="dark" title="Modo oscuro" aria-label="Modo oscuro"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div>
+<button class="lo" id="bOut" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></header>
+
+<section id="inicio" class="on"><h2>Inicio</h2><p class="sub">Resumen del día en el centro de formación.</p>
+<div class="kpis" id="kpis"></div>
+<div class="card"><h3 style="margin-top:0">Últimos movimientos</h3><div class="tw"><table><thead><tr><th>Aprendiz</th><th>Documento</th><th>Movimiento</th><th>Fecha</th><th>Hora</th><th>Guardia responsable</th></tr></thead><tbody id="tI"></tbody></table></div></div></section>
+
+<section id="acceso"><div class="acc"><h2>Control de acceso</h2><p class="sub">Digite el número de documento del aprendiz para registrar su ingreso o salida.</p>
+<div class="card"><label for="doc">Número de documento</label><div class="big"><input id="doc" inputmode="numeric" placeholder="Número de documento" autocomplete="off"><button class="btn p" id="bBuscar"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar</button></div></div>
+<div id="res"></div></div></section>
+
+<section id="aprendices"><h2>Aprendices</h2><p class="sub">Gestione los aprendices registrados.</p>
+<div class="card"><div class="tb"><input id="qA" placeholder="Buscar por nombre o documento"><select id="fJa"><option value="">Todas las jornadas</option><option>Mañana</option><option>Tarde</option><option>Noche</option></select><button class="btn p" id="bNuevo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar nuevo aprendiz</button></div>
+<div class="tw"><table><thead><tr><th>Nombre completo</th><th>Documento</th><th>Jornada</th><th>Programa de formación</th><th>Acciones</th></tr></thead><tbody id="tA"></tbody></table></div></div></section>
+
+<section id="historial"><h2>Historial de movimientos</h2><p class="sub">Consulte todos los ingresos y salidas registrados.</p>
+<div class="card"><div class="row" style="margin-bottom:16px">
+<div><label for="hF">Fecha</label><input type="date" id="hF" class="hf"></div>
+<div><label for="hD">Documento</label><input id="hD" class="hf" placeholder="Número"></div>
+<div><label for="hN">Nombre</label><input id="hN" class="hf" placeholder="Nombre del aprendiz"></div>
+<div><label for="hJ">Jornada</label><select id="hJ" class="hf"><option value="">Todas</option><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>
+<div><label for="hT">Movimiento</label><select id="hT" class="hf"><option value="">Todos</option><option value="I">Ingreso</option><option value="S">Salida</option></select></div></div>
+<div class="tw"><table><thead><tr><th>Aprendiz</th><th>Documento</th><th>Jornada</th><th>Movimiento</th><th>Fecha</th><th>Hora</th><th>Guardia responsable</th></tr></thead><tbody id="tH"></tbody></table></div></div></section>
+
+<section id="guardias">
+<h2>Administrar guardias</h2>
+<p class="sub">Consulte las cuentas registradas y administre sus accesos al sistema.</p>
+<div class="card">
+<div class="tb">
+<input id="qG" placeholder="Buscar por correo electrónico">
+<button class="btn p" id="bBuscarG">Buscar</button>
+<button class="btn" id="bTodosG">Mostrar todos</button>
+</div>
+<div class="tw">
+<table>
+<thead><tr><th>Nombre completo</th><th>Correo electrónico</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+<tbody id="tG"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="configuracion"><h2>Configuración</h2><p class="sub">Opciones de la cuenta y del sistema.</p><div class="cfg">
+<div class="card"><h3>Apariencia</h3><div class="row2"><button class="btn" data-t="light">Modo claro</button><button class="btn" data-t="dark">Modo oscuro</button></div></div>
+<div class="card"><h3>Cuenta del guardia</h3><dl class="info"><dt>Nombre completo</dt><dd id="cN"></dd><dt>Correo electrónico</dt><dd id="cE"></dd></dl></div>
+<div class="card"><h3>Información del sistema</h3><dl class="info"><dt>Sistema</dt><dd>Control de Ingreso y Salida de Aprendices SENA</dd><dt>Versión</dt><dd>Prototipo de interfaz 1.0</dd><dt>Zona horaria</dt><dd>America/Bogota (hora de Colombia)</dd><dt>Almacenamiento</dt><dd>Local del navegador, sin base de datos</dd></dl></div>
+<div><button class="btn d" id="bOut2">Cerrar sesión</button></div></div></section>
+</div></div>
+
+<div class="mod" id="mForm"><div class="card"><h3 id="mT"></h3><div class="f" id="mfb"></div><div id="dup" style="margin-top:12px"></div><div class="act"><button class="btn" data-x>Cancelar</button><button class="btn p" id="bGuardar">Guardar</button></div></div></div>
+<div class="mod" id="mDel"><div class="card"><h3>¿Eliminar aprendiz?</h3><p id="delTx" style="color:var(--mu)"></p><div class="act"><button class="btn" data-x>Cancelar</button><button class="btn d" id="bDel">Sí, eliminar</button></div></div></div>
+<div class="mod" id="mHist"><div class="card w"><h3 id="hT2"></h3><div class="tw"><table><thead><tr><th>Fecha</th><th>Hora de ingreso</th><th>Hora de salida</th><th>Guardia (ingreso)</th><th>Guardia (salida)</th><th>Estado</th></tr></thead><tbody id="tHi"></tbody></table></div><div class="act"><button class="btn" data-x>Cerrar</button></div></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// CONEXIÓN CON EL BACKEND
+const API = "https://gestion-aprendiz.onrender.com/api";
+let token = sessionStorage.getItem("sena-token");
+
+async function api(ruta, opciones = {}) {
+    const respuesta = await fetch(`${API}${ruta}`, {
+        ...opciones,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...opciones.headers
+        }
+    });
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(datos.error || "Ocurrió un error al conectar con el servidor.");
+    }
+
+    return datos;
+}
+const mem={};
+const ld=(k,d,ss)=>{try{const v=(ss?sessionStorage:localStorage).getItem(k);if(v)return JSON.parse(v)}catch(x){}return mem[k]!==undefined?mem[k]:d};
+const sv=(k,v,ss)=>{mem[k]=v;try{(ss?sessionStorage:localStorage).setItem(k,JSON.stringify(v))}catch(x){}};
+let G=ld("sena-g",[]),A=ld("sena-a",[]),M=ld("sena-m",[]),ses=ld("sena-s",null,1),ed=null,del=null,busy=0;
+const TZ="America/Bogota",O={timeZone:TZ};
+const F1=t=>new Date(t).toLocaleDateString("es-CO",{...O,day:"2-digit",month:"2-digit",year:"numeric"});
+const H1=t=>new Date(t).toLocaleTimeString("es-CO",{...O,hour:"numeric",minute:"2-digit",hour12:true});
+const K1=t=>new Date(t).toLocaleDateString("sv-SE",O);
+const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hs=async s=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(x){return btoa(unescape(encodeURIComponent(s)))}};
+function toast(t){const x=$("#toast");x.textContent=t;x.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display="none",3000)}
+const F=(id,l,t="text",x="")=>`<div><label for="${id}">${l}</label><input id="${id}" type="${t}" ${x}><small class="er" id="e-${id}"></small></div>`;
+const setE=(id,m)=>{$("#e-"+id).textContent=m;$("#"+id).classList.toggle("bad",!!m);return!m};
+const bn=(c,t)=>`<div class="ban ${c}">${t}</div>`;
+// Tema
+function setTema(t){document.documentElement.setAttribute("data-theme",t);sv("sena-tema",t);$$("[data-t]").forEach(b=>{b.classList.toggle("on",b.dataset.t===t);b.setAttribute("aria-pressed",b.dataset.t===t)})}
+const t0=ld("sena-tema",null);setTema(t0==="light"||t0==="dark"?t0:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$$("[data-t]").forEach(b=>b.onclick=()=>setTema(b.dataset.t));
+// Reloj (hora de Colombia)
+function tick(){const d=new Date();$("#hr").textContent=d.toLocaleTimeString("es-CO",{...O,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});$("#fe").textContent=d.toLocaleDateString("es-CO",{...O,weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+tick();setInterval(tick,1000);
+// Autenticación
+function authUI(tab){
+$("#acard").innerHTML=`<div class="alg"><img id="alogo" alt="Logo SENA"><div>Control de Acceso<small>SENA · Centro de Formación</small></div></div><div class="tabs"><button data-tab="l" class="${tab==="l"?"on":""}">Iniciar sesión</button><button data-tab="r" class="${tab==="r"?"on":""}">Crear cuenta</button></div>`+(tab==="l"
+?`<div class="f">${F("le","Correo electrónico","text","autocomplete=username")}${F("lp","Contraseña","password","class=pw autocomplete=current-password")}<label class="chk"><input type="checkbox" id="sp">Mostrar contraseña</label><div id="lerr" class="ban w" hidden></div><button class="btn p" id="bLog">Ingresar</button></div>`
+:`<div class="f">${F("rn","Nombre completo","text","autocomplete=name")}${F("re","Correo electrónico","text")}${F("rp","Contraseña","password","class=pw")}<small style="color:var(--mu)">Mínimo 8 caracteres, con una mayúscula, un número y un carácter especial.</small>${F("rc","Confirmar contraseña","password","class=pw")}<label class="chk"><input type="checkbox" id="sp">Mostrar contraseña</label><button class="btn p" id="bReg">Crear cuenta</button></div>`);
+$("#alogo").src=$("#slogo").src;
+$("#sp").onchange=x=>$$("#acard .pw").forEach(i=>i.type=x.target.checked?"text":"password");
+if(tab==="l")$("#bLog").onclick=login;else $("#bReg").onclick=registrar}
+$("#acard").onclick=x=>{const b=x.target.closest("[data-tab]");if(b)authUI(b.dataset.tab)};
+$("#acard").onkeydown=x=>{if(x.key==="Enter"){const b=$("#bLog")||$("#bReg");b&&b.click()}};
+async function login() {
+    const em = $("#le").value.trim().toLowerCase();
+    const p = $("#lp").value;
+    const b = $("#lerr");
+
+    let ok = 1;
+
+    ok &= setE("le", em ? "" : "Escriba su correo electrónico.");
+    ok &= setE("lp", p ? "" : "Escriba su contraseña.");
+
+    b.hidden = true;
+
+    if (!ok) return;
+
+    $("#bLog").disabled = true;
+
+    try {
+        const respuesta = await api("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+                email: em,
+                password: p
+            })
+        });
+
+        token = respuesta.token;
+        sessionStorage.setItem("sena-token", token);
+
+        ses = {
+            id: respuesta.guardia.id,
+            e: respuesta.guardia.email,
+            n: respuesta.guardia.nombre_completo,
+            rol: respuesta.guardia.rol
+        };
+
+        sv("sena-s", ses, 1);
+        entrar();
+
+    } catch (error) {
+        b.textContent = error.message;
+        b.hidden = false;
+
+    } finally {
+        $("#bLog").disabled = false;
+    }
+}
+async function registrar() {
+    const n = $("#rn").value.trim();
+    const em = $("#re").value.trim().toLowerCase();
+    const p = $("#rp").value;
+    const c = $("#rc").value;
+
+    let ok = 1;
+
+    ok &= setE("rn", !n
+        ? "Escriba su nombre completo."
+        : !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/.test(n)
+            ? "El nombre solo puede tener letras y espacios."
+            : "");
+
+    ok &= setE("re", !em
+        ? "Escriba su correo electrónico."
+        : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)
+            ? "Escriba un correo electrónico válido."
+            : "");
+
+    ok &= setE("rp", !p
+        ? "Escriba una contraseña."
+        : p.length < 8
+            ? "Debe tener mínimo 8 caracteres."
+            : !/[A-Z]/.test(p)
+                ? "Debe incluir una letra mayúscula."
+                : !/\d/.test(p)
+                    ? "Debe incluir un número."
+                    : !/[^A-Za-z0-9]/.test(p)
+                        ? "Debe incluir un carácter especial."
+                        : "");
+
+    ok &= setE("rc", !c
+        ? "Confirme su contraseña."
+        : c !== p
+            ? "Las contraseñas no coinciden."
+            : "");
+
+    if (!ok) return;
+
+    $("#bReg").disabled = true;
+
+    try {
+        const respuesta = await api("/auth/registro", {
+            method: "POST",
+            body: JSON.stringify({
+                nombre_completo: n,
+                email: em,
+                password: p,
+                confirmar_password: c
+            })
+        });
+
+        authUI("l");
+        $("#le").value = em;
+
+        toast("Cuenta creada correctamente. Ya puede iniciar sesión.");
+
+    } catch (error) {
+        setE("re", error.message);
+
+    } finally {
+        $("#bReg").disabled = false;
+    }
+}
+function entrar(){
+    $("#auth").hidden=true;
+    $("#app").hidden=false;
+    $("#gn").textContent=ses.n;
+    $("#navGuardias").hidden=ses.rol!=="administrador";
+    go("inicio");
+    all();
+}
+function salir() {
+    ses = null;
+    token = null;
+
+    sessionStorage.removeItem("sena-token");
+    sv("sena-s", null, 1);
+
+    $("#app").hidden = true;
+    $("#auth").hidden = false;
+
+    authUI("l");
+}
+$("#bOut").onclick=$("#bOut2").onclick=()=>{salir();toast("Sesión cerrada.")};
+// Navegación
+function go(s){
+    if(!ses)return salir();
+    if(s==="guardias" && ses.rol!=="administrador"){
+        toast("No tienes permiso para acceder a esta sección.");
+        return;
+    }
+    $$("section").forEach(x=>x.classList.toggle("on",x.id===s));
+    $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+    scrollTo(0,0);
+    if(s==="configuracion"){
+        $("#cN").textContent=ses.n;
+        $("#cE").textContent=ses.e;
+    }
+    if(s==="guardias"){
+        cargarGuardias();
+    }
+}
+$("#nav").onclick=x=>{const b=x.target.closest("button");if(b)go(b.dataset.s)};
+// Datos
+const ap=d=>A.find(x=>x.d===d),last=d=>{for(let i=M.length-1;i>=0;i--)if(M[i].d===d)return M[i]};
+const dentro=d=>{const l=last(d);return!!l&&l.t==="I"};
+const nom=m=>{const x=ap(m.d);return x?x.n+" "+x.a:m.nm},jor=m=>(ap(m.d)||m).j;
+const pillM=t=>`<span class="pill ${t==="I"?"in":"out"}">${t==="I"?"Ingreso":"Salida"}</span>`;
+const emp=(c,t,b)=>`<tr><td colspan="${c}"><div class="emp"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p>${t}</p>${b||""}</div></td></tr>`;
+const rowsM=(l,j)=>l.map(m=>`<tr><td><b>${e(nom(m))}</b></td><td>${m.d}</td>${j?`<td>${e(jor(m))}</td>`:""}<td>${pillM(m.t)}</td><td>${F1(m.ts)}</td><td>${H1(m.ts)}</td><td>${e(m.g)}</td></tr>`).join("");
+
+async function all() {
+    try {
+        const datos = await api("/dashboard");
+        const s = datos.estadisticas;
+
+        const movimientos = (datos.ultimos_movimientos || []).map(m => ({
+            d: m.aprendiz_documento,
+            t: m.tipo === "ingreso" ? "I" : "S",
+            ts: m.registrado_en,
+            g: m.guardia_nombre,
+            nm: `${m.aprendiz_nombre} ${m.aprendiz_apellido}`,
+            j: m.aprendiz_jornada
+        }));
+
+        const ic = {
+            u: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0"/>',
+            i: '<path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+            o: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
+            b: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>'
+        };
+
+        $("#kpis").innerHTML = [
+            ["", ic.u, s.total_aprendices, "Aprendices registrados"],
+            ["", ic.i, s.ingresos_hoy, "Ingresos del día"],
+            ["b", ic.o, s.salidas_hoy, "Salidas del día"],
+            ["o", ic.b, s.aprendices_dentro, "Permanecen dentro"]
+        ].map(k => `<div class="card kpi"><div class="ib ${k[0]}"><svg class="ic" viewBox="0 0 24 24">${k[1]}</svg></div><div><b>${k[2]}</b><span>${k[3]}</span></div></div>`).join("");
+
+        $("#tI").innerHTML = movimientos.length
+            ? rowsM(movimientos, false)
+            : emp(6, "No hay movimientos registrados todavía", '<button class="btn p" data-go>Ir a Control de acceso</button>');
+
+    } catch (error) {
+        console.error("Error al cargar el dashboard:", error);
+        toast("No se pudieron cargar las estadísticas.");
+    }
+
+    rA();
+    rH();
+}
+
+$("#tI").onclick=x=>{if(x.target.closest("[data-go]"))go("acceso")};
+// Control de acceso
+
+async function buscar(msg){
+    const d=$("#doc").value.trim();
+    const r=$("#res");
+
+    if(!d)
+        return r.innerHTML='<div class="res w"><b>Escriba un número de documento.</b></div>';
+
+    if(!/^\d+$/.test(d))
+        return r.innerHTML='<div class="res w"><b>El documento solo debe contener números.</b></div>';
+
+    try{
+        const datos=await api("/movimientos/buscar/"+encodeURIComponent(d));
+        const x=datos.aprendiz;
+
+        const en=x.estado==="dentro";
+
+        r.innerHTML=`<div class="res">${msg||""}
+        <div class="rh">
+            <div class="av">${e((x.nombre[0]+x.apellido[0]).toUpperCase())}</div>
+            <div>
+                <b style="font-size:20px">${e(x.nombre+" "+x.apellido)}</b><br>
+                <span class="pill ${en?"in":"out"}">Estado: ${en?"Dentro":"Fuera"}</span>
+            </div>
+        </div>
+        <div class="grid2">
+            <div><span>Nombre</span>${e(x.nombre)}</div>
+            <div><span>Apellido</span>${e(x.apellido)}</div>
+            <div><span>Documento</span>${x.documento}</div>
+            <div><span>Jornada</span>${x.jornada}</div>
+            <div style="grid-column:1/-1"><span>Programa de formación</span>${e(x.programa_formacion)}</div>
+        </div>
+        <div class="row2">
+            <button class="btn ${en?"b":"p"}" id="bMov" style="${en?"background:#166534;border-color:#166534;":""}">${en?"Registrar salida":"Registrar ingreso"}</button>
+            <button class="btn" id="bHist">Ver historial</button>
+        </div></div>`;
+
+        $("#bMov").onclick=()=>mover(d);
+        $("#bHist").onclick=()=>hist(d);
+
+    }catch(error){
+        if(error.message.toLowerCase().includes("no encontrado")){
+            r.innerHTML=`<div class="res w"><b style="font-size:18px">Este aprendiz no se encuentra registrado</b><p>El documento <b>${d}</b> no existe en el sistema.</p><button class="btn o" id="bIr">Ir al módulo de Aprendices para registrarlo</button></div>`;
+            $("#bIr").onclick=()=>{go("aprendices");abrir(null,d)};
+        }else{
+            toast(error.message);
+        }
+    }
+}
+
+async function mover(d){
+    if(busy)return;
+
+    busy=1;
+    const boton=$("#bMov");
+    if(boton)boton.disabled=true;
+
+    try{
+        const x=ap(d);
+        if(!x){
+            await cargarAprendices();
+            return buscar();
+        }
+
+        const respuesta=await api("/movimientos/registrar",{
+            method:"POST",
+            body:JSON.stringify({
+                documento:d
+            })
+        });
+
+        const tipo=dentro(d)?"S":"I";
+
+        await Promise.all([
+            cargarAprendices(),
+            all(),
+            buscar(
+                bn(
+                    tipo==="I"?"g":"b",
+                    respuesta.mensaje+" Guardia: "+e(ses.n)+"."
+                )
+            )
+        ]);
+
+    }catch(error){
+        toast(error.message);
+    }finally{
+        busy=0;
+        if(boton)boton.disabled=false;
+    }
+}
+$("#bBuscar").onclick=()=>buscar();$("#doc").onkeydown=x=>{if(x.key==="Enter")buscar()};
+
+async function hist(d){
+    try{
+        const datos=await api("/movimientos/historial/"+encodeURIComponent(d));
+
+        const movimientos=(datos.movimientos||[]).map(m=>({
+            tipo:m.tipo,
+            ts:m.registrado_en,
+            guardia:m.guardia_nombre,
+            nombre:m.aprendiz_nombre+" "+m.aprendiz_apellido
+        })).reverse();
+
+        const r=[];
+
+        movimientos.forEach(m=>{
+            if(m.tipo==="ingreso"){
+                r.push({i:m,o:null});
+            }else if(m.tipo==="salida"){
+                const q=r[r.length-1];
+                if(q&&!q.o)q.o=m;
+            }
+        });
+
+        const nombre=movimientos.length
+            ? movimientos[0].nombre
+            : (ap(d)?ap(d).n+" "+ap(d).a:d);
+
+        $("#hT2").textContent="Historial de "+nombre+" · "+d;
+
+        $("#tHi").innerHTML=r.length
+            ?r.reverse().map(q=>`
+                <tr>
+                    <td>${F1(q.i.ts)}</td>
+                    <td>${H1(q.i.ts)}</td>
+                    <td>${q.o?H1(q.o.ts)+(K1(q.o.ts)!==K1(q.i.ts)?" ("+F1(q.o.ts)+")":""):"—"}</td>
+                    <td>${e(q.i.guardia)}</td>
+                    <td>${q.o?e(q.o.guardia):"—"}</td>
+                    <td><span class="pill ${q.o?"in":"w"}">${q.o?"Completado":"Ingreso pendiente"}</span></td>
+                </tr>
+            `).join("")
+            :emp(6,"Este aprendiz aún no tiene movimientos registrados.");
+
+        $("#mHist").classList.add("on");
+
+    }catch(error){
+        toast(error.message);
+    }
+}
+
+// Aprendices
+// Aprendices
+$("#mfb").innerHTML=F("fn","Nombre")+F("fa","Apellido")+F("fd","Documento","text",'inputmode="numeric"')+'<div><label for="fj">Jornada</label><select id="fj"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>'+F("fp","Programa de formación");
+
+async function cargarAprendices(){
+    try{
+        const datos=await api("/aprendices");
+        A=(datos.aprendices||[]).map(x=>({
+            id:x.id,
+            n:x.nombre,
+            a:x.apellido,
+            d:x.documento,
+            j:x.jornada,
+            p:x.programa_formacion
+        }));
+        rA();
+    }catch(error){
+        console.error(error);
+        toast("No se pudieron cargar los aprendices.");
+    }
+}
+
+function rA(){
+    const q=$("#qA").value.toLowerCase().trim(),j=$("#fJa").value;
+    const l=A.filter(x=>(!j||x.j===j)&&(x.n+" "+x.a+" "+x.d).toLowerCase().includes(q));
+
+    $("#tA").innerHTML=l.map(x=>`<tr><td><b>${e(x.n+" "+x.a)}</b></td><td>${x.d}</td><td>${x.j}</td><td>${e(x.p)}</td><td style="white-space:nowrap"><button class="btn sm" data-v="${x.d}">Consultar</button> <button class="btn sm" data-e="${x.d}">Editar</button> <button class="btn sm d" data-r="${x.d}">Eliminar</button></td></tr>`).join("")||emp(5,A.length?"No se encontraron aprendices con esos criterios.":"Aún no hay aprendices registrados. Use «Registrar nuevo aprendiz» para comenzar.");
+}
+
+$("#qA").oninput=$("#fJa").oninput=rA;
+
+function abrir(d,pre){
+    ed=d;
+    const x=d&&ap(d)||{n:"",a:"",d:pre||"",j:"Mañana",p:""};
+    $("#mT").textContent=d?"Editar aprendiz":"Registrar nuevo aprendiz";
+    $("#fn").value=x.n;
+    $("#fa").value=x.a;
+    $("#fd").value=x.d;
+    $("#fd").readOnly=!!d;
+    $("#fj").value=x.j;
+    $("#fp").value=x.p;
+    ["fn","fa","fd","fp"].forEach(i=>setE(i,""));
+    $("#dup").innerHTML="";
+    $("#mForm").classList.add("on");
+}
+
+$("#bNuevo").onclick=()=>abrir();
+
+$("#bGuardar").onclick=async()=>{
+    const o={
+        n:$("#fn").value.trim(),
+        a:$("#fa").value.trim(),
+        d:$("#fd").value.trim(),
+        j:$("#fj").value,
+        p:$("#fp").value.trim()
+    };
+
+    let ok=1;
+    ok&=setE("fn",o.n?"":"Escriba el nombre.");
+    ok&=setE("fa",o.a?"":"Escriba el apellido.");
+    ok&=setE("fd",!o.d?"Escriba el número de documento.":!/^\d{5,15}$/.test(o.d)?"Use solo números (entre 5 y 15 dígitos).":"");
+    ok&=setE("fp",o.p?"":"Escriba el programa de formación.");
+    $("#dup").innerHTML="";
+    if(!ok)return;
+
+    if(!ed&&ap(o.d)){
+        $("#dup").innerHTML=bn("w",'Este aprendiz ya se encuentra registrado.<br><button class="btn sm" id="bEx" style="margin-top:8px">Consultar aprendiz existente</button>');
+        $("#bEx").onclick=()=>{
+            $("#mForm").classList.remove("on");
+            $("#qA").value=o.d;
+            $("#fJa").value="";
+            rA();
+            toast("Mostrando el aprendiz ya registrado.");
+        };
+        return;
+    }
+
+    const boton=$("#bGuardar");
+    boton.disabled=true;
+
+    try{
+        const cuerpo={
+            nombre:o.n,
+            apellido:o.a,
+            documento:o.d,
+            jornada:o.j,
+            programa_formacion:o.p
+        };
+
+        if(ed){
+            const existente=ap(ed);
+            await api("/aprendices/"+existente.id,{
+                method:"PUT",
+                body:JSON.stringify(cuerpo)
+            });
+        }else{
+            await api("/aprendices",{
+                method:"POST",
+                body:JSON.stringify(cuerpo)
+            });
+        }
+
+        $("#mForm").classList.remove("on");
+        await cargarAprendices();
+        await all();
+        toast(ed?"Datos actualizados correctamente.":"Aprendiz registrado correctamente.");
+        ed=null;
+
+    }catch(error){
+        toast(error.message);
+    }finally{
+        boton.disabled=false;
+    }
+};
+
+$("#tA").onclick=x=>{
+    const b=x.target.closest("button");
+    if(!b)return;
+    const D=b.dataset;
+
+    if(D.e)abrir(D.e);
+
+    if(D.v){
+        $("#doc").value=D.v;
+        go("acceso");
+        buscar();
+    }
+
+    if(D.r){
+        const a=ap(D.r);
+        if(dentro(D.r))return toast("No se puede eliminar: el aprendiz está dentro del centro. Registre primero su salida.");
+        del=D.r;
+        $("#delTx").textContent="Se eliminará a "+a.n+" "+a.a+" ("+del+"). Su historial de movimientos se conservará.";
+        $("#mDel").classList.add("on");
+    }
+};
+
+$("#bDel").onclick=async()=>{
+    const aprendiz=ap(del);
+    if(!aprendiz)return;
+
+    try{
+        await api("/aprendices/"+aprendiz.id,{
+            method:"DELETE"
+        });
+
+        $("#mDel").classList.remove("on");
+        await cargarAprendices();
+        await all();
+        toast("Aprendiz eliminado correctamente.");
+        del=null;
+
+    }catch(error){
+        toast(error.message);
+    }
+};
+$$("[data-x]").forEach(b=>b.onclick=()=>b.closest(".mod").classList.remove("on"));
+// Historial general
+
+async function rH(){
+    const f=$("#hF").value;
+    const d=$("#hD").value.trim();
+    const n=$("#hN").value.trim();
+    const j=$("#hJ").value;
+    const t=$("#hT").value;
+
+    try{
+        const parametros=new URLSearchParams();
+
+        if(f)parametros.set("fecha_inicio",f);
+        if(f)parametros.set("fecha_fin",f);
+        if(d)parametros.set("documento",d);
+        if(n)parametros.set("nombre",n);
+        if(j)parametros.set("jornada",j);
+
+        if(t){
+            parametros.set("tipo",t==="I"?"ingreso":"salida");
+        }
+
+        parametros.set("pagina","1");
+        parametros.set("limite","100");
+
+        const datos=await api("/movimientos/historial?"+parametros.toString());
+
+        const movimientos=(datos.movimientos||[]).map(m=>({
+            d:m.aprendiz_documento,
+            nm:m.aprendiz_nombre+" "+m.aprendiz_apellido,
+            j:m.aprendiz_jornada,
+            t:m.tipo==="ingreso"?"I":"S",
+            ts:m.registrado_en,
+            g:m.guardia_nombre
+        }));
+
+        $("#tH").innerHTML=movimientos.length
+            ?rowsM(movimientos,1)
+            :emp(7,"No hay movimientos con esos filtros.");
+
+    }catch(error){
+        toast(error.message);
+    }
+}
+
+$$(".hf").forEach(x=>x.oninput=rH);
+// Inicio
+authUI("l");
+
+async function restaurarSesion() {
+    if (!token) {
+        ses = null;
+        $("#auth").hidden = false;
+        return;
+    }
+
+    try {
+        const respuesta = await api("/auth/sesion");
+        const g = respuesta.guardia;
+
+        ses = {
+            id: g.id,
+            e: g.email,
+            n: g.nombre_completo,
+            rol: g.rol
+        };
+
+        sv("sena-s", ses, 1);
+        entrar();
+
+    } catch (error) {
+        token = null;
+        sessionStorage.removeItem("sena-token");
+        ses = null;
+        sv("sena-s", null, 1);
+        $("#auth").hidden = false;
+    }
+}
+
+
+function renderGuardias(lista){
+    const tabla = $("#tG");
+
+    if(!lista || lista.length === 0){
+        tabla.innerHTML = emp(5,"No se encontraron guardias.");
+        return;
+    }
+
+    tabla.innerHTML = lista.map(g => `
+        <tr>
+            <td>${e(g.nombre_completo || "")}</td>
+            <td>${e(g.email || "")}</td>
+            <td>${g.rol === "administrador" ? "Administrador" : "Guardia"}</td>
+            <td>${g.activo ? "Activo" : "Inactivo"}</td>
+            <td>
+                ${g.rol === "administrador" ? "—" : `
+                    <button class="btn ${g.activo ? "d" : "p"}"
+                        data-estado-id="${e(g.id)}"
+                        data-activo="${g.activo ? "true" : "false"}">
+                        ${g.activo ? "Desactivar" : "Activar"}
+                    </button>
+                `}
+            </td>
+        </tr>
+    `).join("");
+}
+
+async function cargarGuardias(){
+    try{
+        const respuesta = await api("/guardias");
+        renderGuardias(respuesta.guardias);
+    }catch(error){
+        toast(error.message);
+    }
+}
+
+async function buscarGuardia(){
+    const correo = $("#qG").value.trim();
+
+    if(!correo){
+        toast("Escriba un correo electrónico para buscar.");
+        return;
+    }
+
+    try{
+        const respuesta = await api("/guardias/buscar/" + encodeURIComponent(correo));
+        renderGuardias([respuesta.guardia]);
+    }catch(error){
+        $("#tG").innerHTML = emp(5,"No se encontró una cuenta con ese correo.");
+        toast(error.message);
+    }
+}
+
+$("#bBuscarG").onclick = buscarGuardia;
+$("#bTodosG").onclick = cargarGuardias;
+
+$("#qG").onkeydown = function(event){
+    if(event.key === "Enter") buscarGuardia();
+};
+
+$("#tG").onclick = async function(event){
+    const boton = event.target.closest("[data-estado-id]");
+    if(!boton) return;
+
+    const id = boton.dataset.estadoId;
+    const activo = boton.dataset.activo === "true";
+
+    try{
+        await api("/guardias/" + encodeURIComponent(id) + "/estado",{
+            method:"PATCH",
+            body:JSON.stringify({activo:!activo})
+        });
+
+        toast(activo ? "Guardia desactivado correctamente." : "Guardia activado correctamente.");
+        cargarGuardias();
+    }catch(error){
+        toast(error.message);
+    }
+};
+
+restaurarSesion();
+
+;</script></body></html>
