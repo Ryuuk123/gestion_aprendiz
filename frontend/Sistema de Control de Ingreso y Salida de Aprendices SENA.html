@@ -334,6 +334,9 @@ function go(s){
     if(s==="guardias"){
         cargarGuardias();
     }
+    if(s==="aprendices"){
+        cargarAprendices();
+    }
 }
 $("#nav").onclick=x=>{const b=x.target.closest("button");if(b)go(b.dataset.s)};
 // Datos
