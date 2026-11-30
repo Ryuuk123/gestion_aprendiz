@@ -1,4 +1,4 @@
-
+﻿
 const express = require('express');
 const router = express.Router();
 
@@ -132,6 +132,33 @@ router.post('/', verificarToken, async (req, res) => {
             });
         }
 
+        const normalizarNombre = valor => String(valor ?? '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .toLowerCase();
+
+        const { data: existentes, error: errorConsulta } = await supabase
+            .from('aprendices')
+            .select('nombre, apellido');
+
+        if (errorConsulta) throw errorConsulta;
+
+        const nombreNuevo = normalizarNombre(validacion.datos.nombre);
+        const apellidoNuevo = normalizarNombre(validacion.datos.apellido);
+
+        const duplicado = existentes.some(aprendiz =>
+            normalizarNombre(aprendiz.nombre) === nombreNuevo &&
+            normalizarNombre(aprendiz.apellido) === apellidoNuevo
+        );
+
+        if (duplicado) {
+            return res.status(409).json({
+                error: 'Ya existe un aprendiz registrado con ese nombre y apellido.'
+            });
+        }
+
         const { data, error } = await supabase
             .from('aprendices')
             .insert([validacion.datos])
@@ -229,6 +256,33 @@ router.put('/:id', verificarToken, async (req, res) => {
             });
         }
 
+        const normalizarNombre = valor => String(valor ?? '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .toLowerCase();
+
+        const { data: existentes, error: errorConsulta } = await supabase
+            .from('aprendices')
+            .select('id, nombre, apellido')
+            .neq('id', req.params.id);
+
+        if (errorConsulta) throw errorConsulta;
+
+        const nombreActualizado = normalizarNombre(validacion.datos.nombre);
+        const apellidoActualizado = normalizarNombre(validacion.datos.apellido);
+
+        const duplicado = existentes.some(aprendiz =>
+            normalizarNombre(aprendiz.nombre) === nombreActualizado &&
+            normalizarNombre(aprendiz.apellido) === apellidoActualizado
+        );
+
+        if (duplicado) {
+            return res.status(409).json({
+                error: 'Ya existe otro aprendiz con ese nombre y apellido.'
+            });
+        }
         const { data, error } = await supabase
             .from('aprendices')
             .update(validacion.datos)
@@ -298,3 +352,5 @@ router.delete('/:id', verificarToken, verificarAdmin, async (req, res) => {
 });
 
 module.exports = router;
+
+

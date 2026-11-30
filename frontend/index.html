@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sistema de Control de Ingreso y Salida de Aprendices SENA</title>
@@ -59,7 +59,7 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.er{display
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:16px}.tabs button{border:0;background:none;color:var(--mu);padding:9px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}.tabs button.on{background:var(--card);color:var(--gd);box-shadow:var(--sh)}
 .info{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}.info dt{color:var(--mu)}.info dd{margin:0;font-weight:600}
 .cfg{display:grid;gap:16px;max-width:720px}.cfg h3{margin:0 0 12px;font-size:16px}
-.cbl{position:fixed;display:none;max-height:240px;overflow-y:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh);z-index:65}
+.cbl{position:fixed;display:none;max-height:240px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh);z-index:65}
 .cbl.on{display:block}
 .cbo,.cbv{padding:10px 12px}
 .cbo{cursor:pointer}
@@ -95,7 +95,7 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.er{display
 <div id="res"></div></div></section>
 
 <section id="aprendices"><h2>Aprendices</h2><p class="sub">Gestione los aprendices registrados.</p>
-<div class="card"><div class="tb"><input id="qA" placeholder="Buscar por nombre o documento"><select id="fJa"><option value="">Todas las jornadas</option><option>Mañana</option><option>Tarde</option><option>Noche</option></select><button class="btn p" id="bNuevo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar nuevo aprendiz</button></div>
+<div class="card"><div class="tb"><input id="qA" placeholder="Buscar por nombre o documento"><select id="fJa"><option value="">Todas las jornadas</option><option>Mañana</option><option>Tarde</option><option>Noche</option></select><input id="fFo" placeholder="Filtrar por formación..."><button class="btn p" id="bNuevo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar nuevo aprendiz</button></div>
 <div class="tw"><table><thead><tr><th>Nombre completo</th><th>Documento</th><th>Jornada</th><th>Programa de formación</th><th>Acciones</th></tr></thead><tbody id="tA"></tbody></table></div></div></section>
 
 <section id="historial"><h2>Historial de movimientos</h2><p class="sub">Consulte todos los ingresos y salidas registrados.</p>
@@ -302,6 +302,16 @@ async function registrar() {
         $("#bReg").disabled = false;
     }
 }
+async function cargarFormaciones(){
+    try{
+        const datos = await api("/formaciones");
+        FORM = Array.isArray(datos.formaciones) ? datos.formaciones : [];
+        console.log("Formaciones cargadas:", FORM.length);
+    }catch(error){
+        console.error("Error cargando formaciones:", error);
+        toast("No se pudo cargar el catálogo de formaciones.");
+    }
+}
 function entrar(){
     $("#auth").hidden=true;
     $("#app").hidden=false;
@@ -309,6 +319,7 @@ function entrar(){
     $("#navGuardias").hidden=ses.rol!=="administrador";
     go("inicio");
     all();
+    cargarFormaciones();
 }
 function salir() {
     ses = null;
@@ -570,9 +581,13 @@ function comboBuscador(input,obtenerOpciones,alCambiar){
     }
     function mostrar(){
         const q=sinTil(input.value.trim());
+        if(!q){
+            cerrar();
+            visibles=[];
+            return;
+        }
         const todas=obtenerOpciones();
-        const exacta=todas.some(o=>sinTil(o)===q);
-        visibles=todas.filter(o=>exacta||sinTil(o).includes(q));
+        visibles=todas.filter(o=>sinTil(o).startsWith(q));
         lista.innerHTML=visibles.length
             ?visibles.map((o,i)=>`<div class="cbo" data-i="${i}" role="option">${e(o)}</div>`).join("")
             :'<div class="cbv">No hay formaciones que coincidan.</div>';
@@ -590,8 +605,6 @@ function comboBuscador(input,obtenerOpciones,alCambiar){
         mostrar();
         if(alCambiar)alCambiar(input.value);
     });
-    input.addEventListener("focus",mostrar);
-    input.addEventListener("click",mostrar);
     input.addEventListener("blur",cerrar);
     input.addEventListener("keydown",ev=>{
         const abierta=lista.classList.contains("on");
@@ -625,7 +638,9 @@ function comboBuscador(input,obtenerOpciones,alCambiar){
     },true);
 }
 
-$("#mfb").innerHTML=F("fn","Nombre")+F("fa","Apellido")+F("fd","Documento","text",'inputmode="numeric"')+'<div><label for="fj">Jornada</label><select id="fj"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>'+F("fp","Programa de formación");
+$("#mfb").innerHTML=F("fn","Nombre")+F("fa","Apellido")+F("fd","Documento","text",'inputmode="numeric"')+'<div><label for="fj">Jornada</label><select id="fj"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>'+'<div><label for="fp">Programa de formación</label><input id="fp" type="text" placeholder="Buscar una formación..." autocomplete="off"><small class="er" id="e-fp"></small></div>';
+
+comboBuscador($("#fp"),()=>FORM);
 
 async function cargarAprendices(){
     try{
@@ -646,13 +661,13 @@ async function cargarAprendices(){
 }
 
 function rA(){
-    const q=$("#qA").value.toLowerCase().trim(),j=$("#fJa").value;
-    const l=A.filter(x=>(!j||x.j===j)&&(x.n+" "+x.a+" "+x.d).toLowerCase().includes(q));
+    const q=$("#qA").value.toLowerCase().trim(),j=$("#fJa").value,f=sinTil($("#fFo").value.trim());
+    const l=A.filter(x=>(!j||x.j===j)&&(x.n+" "+x.a+" "+x.d).toLowerCase().includes(q)&&(!f||sinTil(x.p).includes(f)));
 
     $("#tA").innerHTML=l.map(x=>`<tr><td><b>${e(x.n+" "+x.a)}</b></td><td>${x.d}</td><td>${x.j}</td><td>${e(x.p)}</td><td style="white-space:nowrap"><button class="btn sm" data-v="${x.d}">Consultar</button> <button class="btn sm" data-e="${x.d}">Editar</button> <button class="btn sm d" data-r="${x.d}">Eliminar</button></td></tr>`).join("")||emp(5,A.length?"No se encontraron aprendices con esos criterios.":"Aún no hay aprendices registrados. Use «Registrar nuevo aprendiz» para comenzar.");
 }
 
-$("#qA").oninput=$("#fJa").oninput=rA;
+$("#qA").oninput=$("#fJa").oninput=$("#fFo").oninput=rA;
 
 function abrir(d,pre){
     ed=d;
@@ -682,7 +697,7 @@ $("#bGuardar").onclick=async()=>{
 
     let ok=1;
     ok&=setE("fn",o.n?"":"Escriba el nombre.");
-    ok&=setE("fa",o.a?"":"Escriba el apellido.");
+    ok&=setE("fa",!o.a?"Escriba el apellido.":/[^\p{L}\s'-]/u.test(o.a)?"El apellido no puede contener números ni caracteres especiales.":"");
     ok&=setE("fd",!o.d?"Escriba el número de documento.":!/^\d{5,15}$/.test(o.d)?"Use solo números (entre 5 y 15 dígitos).":"");
     ok&=setE("fp",o.p?"":"Escriba el programa de formación.");
     $("#dup").innerHTML="";
@@ -943,3 +958,13 @@ $("#tG").onclick = async function(event){
 restaurarSesion();
 
 ;</script></body></html>
+
+
+
+
+
+
+
+
+
+
