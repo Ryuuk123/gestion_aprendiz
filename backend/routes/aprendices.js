@@ -5,6 +5,26 @@ const router = express.Router();
 const { createClient } = require('@supabase/supabase-js');
 const verificarToken = require('../middleware/verificarToken');
 const verificarAdmin = require('../middleware/verificarAdmin');
+const { FORMACIONES } = require('../data/formaciones');
+
+// Quitar tildes y pasar a minúsculas para comparar textos.
+function sinTildes(texto) {
+    return texto
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
+// Buscar la formación en el catálogo y devolver su nombre oficial.
+function buscarFormacion(valor) {
+    if (typeof valor !== 'string') {
+        return null;
+    }
+
+    const buscado = sinTildes(valor.trim());
+
+    return FORMACIONES.find(f => sinTildes(f) === buscado) || null;
+}
 
 const supabase = createClient(
     process.env.SUPABASE_URL,
@@ -64,7 +84,7 @@ function validarDatos(datos) {
         nombre.trim().length > 100 ||
         apellido.trim().length > 100 ||
         documento.trim().length > 30 ||
-        programa_formacion.trim().length > 200
+        programa_formacion.trim().length > 150
     ) {
         return {
             valido: false,
@@ -72,6 +92,14 @@ function validarDatos(datos) {
         };
     }
 
+    const formacionValida = buscarFormacion(programa_formacion);
+
+    if (!formacionValida) {
+        return {
+            valido: false,
+            mensaje: 'Selecciona una formación de la lista.'
+        };
+    }
     const jornadaValida = normalizarJornada(jornada);
 
     if (!jornadaValida) {
@@ -88,7 +116,7 @@ function validarDatos(datos) {
             apellido: apellido.trim(),
             documento: documento.trim(),
             jornada: jornadaValida,
-            programa_formacion: programa_formacion.trim()
+            programa_formacion: formacionValida
         }
     };
 }

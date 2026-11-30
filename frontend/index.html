@@ -59,6 +59,12 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.er{display
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:16px}.tabs button{border:0;background:none;color:var(--mu);padding:9px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}.tabs button.on{background:var(--card);color:var(--gd);box-shadow:var(--sh)}
 .info{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}.info dt{color:var(--mu)}.info dd{margin:0;font-weight:600}
 .cfg{display:grid;gap:16px;max-width:720px}.cfg h3{margin:0 0 12px;font-size:16px}
+.cbl{position:fixed;display:none;max-height:240px;overflow-y:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh);z-index:65}
+.cbl.on{display:block}
+.cbo,.cbv{padding:10px 12px}
+.cbo{cursor:pointer}
+.cbo:hover,.cbo.act{background:var(--gs);color:var(--gd)}
+.cbv{color:var(--mu)}
 #toast{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:10px;display:none;z-index:60;box-shadow:var(--sh);max-width:90vw}
 @media(max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;padding:10px}.logo{padding-bottom:8px}nav{display:flex;gap:4px;overflow-x:auto}nav button{width:auto;white-space:nowrap;margin:0}header{padding:12px 16px}section{padding:16px}.grid2,.info{grid-template-columns:1fr}.tb .btn{margin-left:0}}
 </style></head><body>
@@ -133,7 +139,7 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.er{display
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // CONEXIÓN CON EL BACKEND
-const API = "https://gestion-aprendiz.onrender.com/api";
+const API = (location.hostname === "localhost" || location.hostname === "127.0.0.1") ? "http://localhost:3000/api" : "https://gestion-aprendiz.onrender.com/api";
 let token = sessionStorage.getItem("sena-token");
 
 async function api(ruta, opciones = {}) {
@@ -533,6 +539,92 @@ async function hist(d){
 
 // Aprendices
 // Aprendices
+// Lista desplegable con búsqueda (se usa en Formación).
+const sinTil=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let FORM=[];
+const buscarFormacion=t=>FORM.find(f=>sinTil(f)===sinTil(String(t).trim()))||null;
+
+function comboBuscador(input,obtenerOpciones,alCambiar){
+    const lista=document.createElement("div");
+    lista.className="cbl";
+    lista.setAttribute("role","listbox");
+    document.body.appendChild(lista);
+    input.setAttribute("autocomplete","off");
+    let activo=-1,visibles=[];
+
+    function posicionar(){
+        const r=input.getBoundingClientRect();
+        lista.style.left=r.left+"px";
+        lista.style.top=(r.bottom+4)+"px";
+        lista.style.width=r.width+"px";
+    }
+    function cerrar(){
+        lista.classList.remove("on");
+        activo=-1;
+    }
+    function marcar(){
+        [...lista.querySelectorAll(".cbo")].forEach((d,i)=>{
+            d.classList.toggle("act",i===activo);
+            if(i===activo)d.scrollIntoView({block:"nearest"});
+        });
+    }
+    function mostrar(){
+        const q=sinTil(input.value.trim());
+        const todas=obtenerOpciones();
+        const exacta=todas.some(o=>sinTil(o)===q);
+        visibles=todas.filter(o=>exacta||sinTil(o).includes(q));
+        lista.innerHTML=visibles.length
+            ?visibles.map((o,i)=>`<div class="cbo" data-i="${i}" role="option">${e(o)}</div>`).join("")
+            :'<div class="cbv">No hay formaciones que coincidan.</div>';
+        activo=-1;
+        posicionar();
+        lista.classList.add("on");
+    }
+    function elegir(texto){
+        input.value=texto;
+        cerrar();
+        if(alCambiar)alCambiar(texto);
+    }
+
+    input.addEventListener("input",()=>{
+        mostrar();
+        if(alCambiar)alCambiar(input.value);
+    });
+    input.addEventListener("focus",mostrar);
+    input.addEventListener("click",mostrar);
+    input.addEventListener("blur",cerrar);
+    input.addEventListener("keydown",ev=>{
+        const abierta=lista.classList.contains("on");
+        if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){
+            ev.preventDefault();
+            if(!abierta)mostrar();
+            if(!visibles.length)return;
+            activo=ev.key==="ArrowDown"
+                ?(activo+1)%visibles.length
+                :(activo<=0?visibles.length-1:activo-1);
+            marcar();
+        }else if(ev.key==="Enter"&&abierta){
+            const elegida=activo>=0?visibles[activo]:(visibles.length===1?visibles[0]:null);
+            if(elegida){
+                ev.preventDefault();
+                elegir(elegida);
+            }
+        }else if(ev.key==="Escape"&&abierta){
+            ev.stopPropagation();
+            cerrar();
+        }
+    });
+    lista.addEventListener("mousedown",ev=>{
+        ev.preventDefault();
+        const op=ev.target.closest(".cbo");
+        if(op)elegir(visibles[Number(op.dataset.i)]);
+    });
+    window.addEventListener("resize",cerrar);
+    document.addEventListener("scroll",ev=>{
+        if(ev.target!==lista)cerrar();
+    },true);
+}
+
 $("#mfb").innerHTML=F("fn","Nombre")+F("fa","Apellido")+F("fd","Documento","text",'inputmode="numeric"')+'<div><label for="fj">Jornada</label><select id="fj"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>'+F("fp","Programa de formación");
 
 async function cargarAprendices(){

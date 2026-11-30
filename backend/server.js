@@ -49,6 +49,7 @@ app.use('/api/aprendices', require('./routes/aprendices'));
 app.use('/api/movimientos', require('./routes/movimientos'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/guardias', require('./routes/guardias'));
+app.use('/api/formaciones', require('./routes/formaciones'));
 
 app.use(rateLimit({
     windowMs: 15 * 60 * 1000,
