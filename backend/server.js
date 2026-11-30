@@ -29,7 +29,8 @@ app.use(helmet());
 
 const origenesPermitidos = [
     'http://localhost:5500',
-    'http://127.0.0.1:5500'
+    'http://127.0.0.1:5500',
+    'https://gestion-aprendiz.netlify.app'
 ];
 
 app.use(cors({

@@ -133,8 +133,7 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.er{display
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // CONEXIÓN CON EL BACKEND
-const API = "http://localhost:3000/api";
-
+const API = "https://gestion-aprendiz.onrender.com/api";
 let token = sessionStorage.getItem("sena-token");
 
 async function api(ruta, opciones = {}) {
